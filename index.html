@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeux dans le navigateur</title>
+<style>
+  :root {
+    --bg: #f4f5f8;
+    --surface: #ffffff;
+    --surface-alt: #f8f9fb;
+    --text: #1a1d23;
+    --muted: #4a5160;
+    --border: #d5d9e0;
+    --link: #0b57d0;
+    --btn-bg: #0b57d0;
+    --btn-text: #ffffff;
+    --btn2-bg: #e8edf6;
+    --btn2-text: #1a1d23;
+    --code-bg: #eef1f6;
+    --code-text: #1f2a44;
+    --warn-bg: #fff2df;
+    --warn-text: #7a4100;
+    --warn-border: #f0c48a;
+    --ok-text: #1b6b34;
+    --focus: #0b57d0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101217;
+      --surface: #1a1d24;
+      --surface-alt: #20242c;
+      --text: #e8eaf0;
+      --muted: #aab1c0;
+      --border: #343a46;
+      --link: #8ab4ff;
+      --btn-bg: #8ab4ff;
+      --btn-text: #0b1220;
+      --btn2-bg: #2b313c;
+      --btn2-text: #e8eaf0;
+      --code-bg: #262b35;
+      --code-text: #dbe4ff;
+      --warn-bg: #33250f;
+      --warn-text: #ffd08f;
+      --warn-border: #6b4d1f;
+      --ok-text: #8fe0a8;
+      --focus: #8ab4ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101217;
+    --surface: #1a1d24;
+    --surface-alt: #20242c;
+    --text: #e8eaf0;
+    --muted: #aab1c0;
+    --border: #343a46;
+    --link: #8ab4ff;
+    --btn-bg: #8ab4ff;
+    --btn-text: #0b1220;
+    --btn2-bg: #2b313c;
+    --btn2-text: #e8eaf0;
+    --code-bg: #262b35;
+    --code-text: #dbe4ff;
+    --warn-bg: #33250f;
+    --warn-text: #ffd08f;
+    --warn-border: #6b4d1f;
+    --ok-text: #8fe0a8;
+    --focus: #8ab4ff;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 26px; line-height: 1.2; color: var(--text); }
+  .sub { margin: 4px 0 0; color: var(--muted); background: transparent; }
+
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type="search"] {
+    min-width: 220px; flex: 1;
+    padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font: inherit;
+  }
+  input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
+  button.theme {
+    padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--btn2-bg); color: var(--btn2-text);
+    font: inherit; cursor: pointer;
+  }
+
+  .warn {
+    background: var(--warn-bg); color: var(--warn-text);
+    border: 1px solid var(--warn-border); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 18px;
+  }
+  .warn strong { color: var(--warn-text); }
+  .warn ul { margin: 6px 0 0; padding-left: 20px; }
+
+  .card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  col.c-num { width: 48px; }
+  col.c-name { width: 28%; }
+  col.c-link { width: 150px; }
+  thead th {
+    text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: .04em;
+    background: var(--surface-alt); color: var(--muted);
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+  }
+  tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; background: var(--surface); color: var(--text); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) td { background: var(--surface-alt); }
+  td.num { color: var(--muted); font-variant-numeric: tabular-nums; }
+  td.name { font-weight: 600; }
+  td.name .note { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  td.name .note.bad { color: var(--warn-text); }
+
+  .url {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .url code {
+    flex: 1; min-width: 0;
+    font: 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace;
+    background: var(--code-bg); color: var(--code-text);
+    padding: 5px 8px; border-radius: 6px;
+    overflow-wrap: anywhere;
+  }
+  .copy {
+    flex: none; padding: 5px 9px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--btn2-bg); color: var(--btn2-text);
+    font: 13px/1.2 inherit;
+  }
+  .copy.done { color: var(--ok-text); }
+
+  a.open {
+    display: inline-block; padding: 7px 14px; border-radius: 8px;
+    background: var(--btn-bg) !important; color: var(--btn-text) !important;
+    text-decoration: none; font-weight: 600; white-space: nowrap;
+  }
+  a.open:hover { filter: brightness(1.08); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .empty { padding: 20px; text-align: center; color: var(--muted); background: var(--surface); }
+  footer { margin-top: 16px; color: var(--muted); font-size: 13px; background: transparent; }
+  footer a { color: var(--link); }
+
+  @media (max-width: 680px) {
+    h1 { font-size: 22px; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead, colgroup { display: none; }
+    tbody tr { border-bottom: 1px solid var(--border); padding: 12px 14px; background: var(--surface); }
+    tbody tr:nth-child(even) { background: var(--surface-alt); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody td, tbody tr:nth-child(even) td { padding: 4px 0; border: 0; background: transparent; }
+    td.num { display: none; }
+    td.link { padding-top: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Jeux jouables dans le navigateur</h1>
+      <p class="sub">25 jeux · URL complètes · liens testés le 14/10/2026</p>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Filtrer un jeu…" aria-label="Filtrer un jeu">
+      <button class="theme" id="theme" type="button" aria-label="Changer de thème">◐ Thème</button>
+    </div>
+  </header>
+
+  <div class="warn" role="note">
+    <strong>À savoir avant de cliquer</strong>
+    <ul>
+      <li>Rien ne se télécharge : ces jeux se lancent directement dans le navigateur.</li>
+      <li>Portages amateurs non officiels. Certains demandent vos propres fichiers de jeu (d'un jeu que vous possédez).</li>
+      <li><strong>N'installez jamais un « launcher » ou un .exe proposé par un de ces sites.</strong> Seule la réponse des sites a été vérifiée, pas leur sûreté.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <table>
+      <colgroup><col class="c-num"><col class="c-name"><col><col class="c-link"></colgroup>
+      <thead>
+        <tr><th>#</th><th>Nom du jeu</th><th>URL de téléchargement</th><th>Lien de téléchargement</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>Aucun jeu ne correspond.</div>
+  </div>
+
+  <footer>
+    Source : post X de @RadiantOpti (8 oct. 2026). URL GTA 5 via
+    <a href="https://radiantoptimizergames.net/games/gta-5-archive" target="_blank" rel="noopener noreferrer">radiantoptimizergames.net</a>,
+    URL Vice City via
+    <a href="https://github.com/joncodeofficial/gta-vice-city-wasm" target="_blank" rel="noopener noreferrer">GitHub joncodeofficial</a>.
+  </footer>
+</div>
+
+<script>
+  const GAMES = [
+    ["BO1 Zombies", "https://vel.gg/bo1z", "Ordinateur conseillé, gros téléchargement au premier lancement"],
+    ["Moon (Zombies)", "https://moon-zombies.pages.dev/", "⚠ Redirige vers un site inconnu (lkgp.pro) : déconseillé", true],
+    ["Kino der Toten", "https://kino-der-toten.pages.dev/", "⚠ Redirige vers un site inconnu (lkgp.pro) : déconseillé", true],
+    ["BO3 Cheese Cube", "https://cheese-cube.pages.dev/", "⚠ Redirige vers un site inconnu (lkgp.pro) : déconseillé", true],
+    ["Black Ops 2", "https://vibeslops.luckeysystems.com/", "Projet de fan « vibeslops », pas le jeu officiel"],
+    ["Modern Warfare 2", "https://ovz-game-production.up.railway.app/", "Le site affiche « Contemporary Conflict » (jeu de fan), pas MW2"],
+    ["Skate 3", "https://skate.aaddpp.lol/", "Jeu de fan, demande vos propres fichiers Skate 3"],
+    ["Skate Rust", "https://global-terror.net/", "⚠ Le site s'appelle « TERRORDOTNET » : contenu incertain", true],
+    ["CS Surf", "https://surfd.net/", "Mode « surf » de Counter-Strike (glisse sur rampes)"],
+    ["Halo CE", "https://mitchellhynes.com/halo/", "Demande votre propre image disque Xbox du jeu"],
+    ["Halo CE mobile", "https://hcemobile.com/", "Version téléphone, demande votre image disque Xbox"],
+    ["PES 6", "https://pes6.optijuegos.net/", "Football, portage web en ligne"],
+    ["GTA 5", "https://web.archive.org/web/20261006055646/https://playgta5.com/", "Copie archivée : chargement souvent incomplet"],
+    ["GTA Vice City", "https://joncodeofficial.github.io/gta-vice-city-wasm/", "Demande vos fichiers du jeu (game.tar.gz, ~668 Mo)"],
+    ["The Simpsons: Hit & Run", "https://shar-wasm.cjoseph.workers.dev/?skipmovie"],
+    ["Quake 1", "https://q1.pieter.com/", "Multijoueur en ligne"],
+    ["Quake 2", "https://q2.pieter.com/", "Multijoueur en ligne"],
+    ["Quake 3", "https://q3.pieter.com/", "Multijoueur, données de la démo officielle"],
+    ["Return to Castle Wolfenstein", "https://rtcw.pieter.com/", "Multijoueur, ~380 Mo au premier lancement"],
+    ["Unreal Tournament", "https://ut.pieter.com/", "En réalité Urban Terror (autre jeu, gratuit)"],
+    ["Half-Life", "https://pixelsuft.github.io/hl/"],
+    ["Half-Life / CS 1.6", "https://x8bitrain.github.io/webXash/", "Demande votre dossier de jeu (valve ou cstrike)"],
+    ["Diablo", "https://johnimril.github.io/diablo_web/", "Démo gratuite jouable, jeu complet avec votre DIABDAT.MPQ"],
+    ["Hedgewars", "https://webwars.link/", "⚠ Ne répondait pas au test (14/10)", true],
+    ["Plus de GTA / Minecraft", "https://wasmarcade.com/", "Portages de fans, fichiers de jeu parfois requis"]
+  ];
+
+  const tbody = document.getElementById("rows");
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  tbody.innerHTML = GAMES.map(([name, url, note, bad], i) => `
+    <tr data-search="${esc((name + " " + url).toLowerCase())}">
+      <td class="num">${i + 1}</td>
+      <td class="name">${esc(name)}${note ? `<span class="note${bad ? " bad" : ""}">${esc(note)}</span>` : ""}</td>
+      <td><div class="url"><code>${esc(url)}</code><button class="copy" type="button" data-url="${esc(url)}" aria-label="Copier l'URL de ${esc(name)}">Copier</button></div></td>
+      <td class="link"><a class="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir</a></td>
+    </tr>`).join("");
+
+  // Filtre
+  const q = document.getElementById("q");
+  const empty = document.getElementById("empty");
+  q.addEventListener("input", () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    for (const tr of tbody.rows) {
+      const ok = !term || tr.dataset.search.includes(term);
+      tr.hidden = !ok;
+      if (ok) shown++;
+    }
+    empty.hidden = shown > 0;
+  });
+
+  // Copier
+  tbody.addEventListener("click", async e => {
+    const btn = e.target.closest(".copy");
+    if (!btn) return;
+    const url = btn.dataset.url;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    btn.textContent = "Copié ✓";
+    btn.classList.add("done");
+    setTimeout(() => { btn.textContent = "Copier"; btn.classList.remove("done"); }, 1500);
+  });
+
+  // Thème
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch {}
+  document.getElementById("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme
+      ? root.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  });
+</script>
+</body>
+</html>
